@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marketplace Simulado - Admin</title>
+    <style>
+        /* --- Estilos Globais e do Login --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .login-container, .admin-dashboard {
+            background-color: #ffffff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 500px;
+        }
+        h1 { color: #2c3e50; text-align: center; }
+        input[type="email"], input[type="password"], input[type="text"], input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 20px 0;
+            display: inline-block;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #2ecc71;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #27ae60;
+        }
+        .error-message {
+            color: #e74c3c;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        /* --- Estilos do Painel de Administração --- */
+        .admin-dashboard {
+            max-width: 1200px;
+            display: flex;
+        }
+        .sidebar {
+            width: 250px;
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px 0;
+            height: 100vh;
+            flex-shrink: 0; /* Impede que a barra encolha */
+        }
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #1abc9c;
+        }
+        .sidebar a {
+            display: block;
+            padding: 15px 20px;
+            color: white;
+            text-decoration: none;
+            transition: background-color 0.3s;
+        }
+        .sidebar a:hover, .sidebar a.active {
+            background-color: #34495e;
+            border-left: 5px solid #1abc9c;
+            padding-left: 15px;
+        }
+        .content-area {
+            flex-grow: 1;
+            padding: 30px;
+            background-color: #f0f2f5;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .header {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        .product-item, .review-item {
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .btn-mini {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            color: white;
+            text-decoration: none;
+            font-size: 12px;
+        }
+        .btn-edit { background-color: #3498db; }
+        .btn-delete { background-color: #e74c3c; }
+        .btn-main {
+            background-color: #3498db;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        .stars { color: gold; }
+    </style>
+</head>
+<body>
+
+    <div id="loginScreen" class="login-container">
+        <h1>Login do Administrador</h1>
+        <div id="errorMessage" class="error-message"></div>
+        <form id="loginForm">
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" value="admin@meuprojeto.com" required>
+            
+            <label for="password">Senha:</label>
+            <input type="password" id="password" name="password" value="123456" required>
+            
+            <button type="submit">Acessar Painel</button>
+        </form>
+    </div>
+
+    <div id="adminScreen" class="admin-dashboard" style="display: none;">
+        
+        <div class="sidebar">
+            <h2>Admin Hub</h2>
+            <a href="#" class="nav-link active" data-tab="dashboard">📊 Dashboard</a>
+            <a href="#" class="nav-link" data-tab="products">📦 Gerenciar Produtos</a>
+            <a href="#" class="nav-link" data-tab="reviews">⭐ Avaliações</a>
+            <a href="#" class="nav-link" data-tab="suppliers">👥 Fornecedores (Mock)</a>
+        </div>
+
+        <div class="content-area">
+            
+            <div id="dashboard" class="tab-content active">
+                <div class="header">
+                    <h2>Resumo do Sistema (Simulado)</h2>
+                    <p>Acesso concedido em: <span id="loginTime"></span></p>
+                </div>
+                <p>Aqui você teria métricas como Vendas do Dia, Novos Usuários, etc.</p>
+            </div>
+
+            <div id="products" class="tab-content">
+                <div class="header">
+                    <h2>Gerenciamento de Produtos</h2>
+                </div>
+                
+                <div id="productFormContainer">
+                    <h3>Adicionar Novo Produto</h3>
+                    <form id="productForm">
+                        <input type="hidden" id="productId" value="">
+                        <label for="productName">Nome do Produto:</label>
+                        <input type="text" id="productName" required>
+                        
+                        <label for="productPrice">Preço (R$):</label>
+                        <input type="number" id="productPrice" step="0.01" required>
+                        
+                        <label for="productStock">Estoque:</label>
+                        <input type="number" id="productStock" required>
+                        
+                        <button type="submit" id="saveProductBtn">Adicionar Produto</button>
+                    </form>
+                </div>
+
+                <h3 style="margin-top: 30px;">Lista de Produtos (Dados Temporários)</h3>
+                <div id="productList">
+                    </div>
+            </div>
+
+            <div id="reviews" class="tab-content">
+                <div class="header">
+                    <h2>Avaliações dos Clientes (Mock)</h2>
+                </div>
+                <div id="reviewList">
+                    <div class="review-item">
+                        <p><strong>Produto:</strong> Fone Bluetooth Modelo X</p>
+                        <p><strong>Avaliação:</strong> <span class="stars">⭐⭐⭐⭐⭐</span> (5/5)</p>
+                        <p><strong>Comentário:</strong> "Ótimo produto, entrega rápida!"</p>
+                    </div>
+                     <div class="review-item">
+                        <p><strong>Produto:</strong> Carregador Rápido USB-C</p>
+                        <p><strong>Avaliação:</strong> <span class="stars">⭐⭐⭐</span> (3/5)</p>
+                        <p><strong>Comentário:</strong> "Demorou um pouco, mas o produto é bom."</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="suppliers" class="tab-content">
+                <div class="header">
+                    <h2>Gerenciamento de Fornecedores (Mock)</h2>
+                </div>
+                <p>Neste sistema real, aqui você aprovaria ou reprovaria novos cadastros de fornecedores.</p>
+                <div class="product-item">
+                    <span>Fornecedor Alfa (ID: F001) - Status: Aprovado</span>
+                    <button class="btn-mini btn-delete">Suspender</button>
+                </div>
+                <div class="product-item">
+                    <span>Fornecedor Beta (ID: F002) - Status: Pendente</span>
+                    <button class="btn-mini btn-edit">Aprovar</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- DADOS FALSOS (SÓ EXISTEM NO NAVEGADOR) ---
+        let currentProducts = [
+            { id: 1, name: "Fone Bluetooth Modelo X", price: 99.90, stock: 150 },
+            { id: 2, name: "Carregador Rápido USB-C", price: 45.00, stock: 420 },
+            { id: 3, name: "Cabo Lightning Reforçado", price: 29.99, stock: 800 }
+        ];
+        let nextProductId = 4;
+
+        // --- FUNÇÕES DE LOGIN ---
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('errorMessage');
+
+            // Credenciais Admin Falsas
+            if (email === 'admin@meuprojeto.com' && password === '123456') {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('adminScreen').style.display = 'flex';
+                document.getElementById('loginTime').textContent = new Date().toLocaleTimeString();
+                loadProductList(); // Carrega a lista de produtos ao entrar
+                switchTab('dashboard'); // Abre o Dashboard após o login
+            } else {
+                errorDiv.textContent = 'Email ou senha inválidos. (Use admin@meuprojeto.com e 123456)';
+            }
+        });
+
+        // --- FUNÇÕES DE NAVEGAÇÃO (TABS) ---
+        const navLinks = document.querySelectorAll('.nav-link');
+        const tabContents = document.querySelectorAll('.tab-content');
+
+        function switchTab(tabId) {
+            tabContents.forEach(content => content.classList.remove('active'));
+            navLinks.forEach(link => link.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            document.querySelector(`.nav-link[data-tab="${tabId}"]`).classList.add('active');
+
+            // Se for a aba de produtos, carrega a lista
+            if (tabId === 'products') {
+                loadProductList();
+            }
+        }
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const tabId = this.getAttribute('data-tab');
+                switchTab(tabId);
+            });
+        });
+        
+        // --- FUNÇÕES DE PRODUTOS ---
+
+        function loadProductList() {
+            const listContainer = document.getElementById('productList');
+            listContainer.innerHTML = ''; // Limpa a lista atual
+            
+            currentProducts.forEach(product => {
+                const div = document.createElement('div');
+                div.className = 'product-item';
+                div.innerHTML = `
+                    <span>ID: ${product.id} | ${product.name} | R$ ${product.price.toFixed(2)} | Estoque: ${product.stock}</span>
+                    <div>
+                        <button class="btn-mini btn-edit" onclick="editProduct(${product.id})">Editar</button>
+                        <button class="btn-mini btn-delete" onclick="deleteProduct(${product.id})">Remover</button>
+                    </div>
+                `;
+                listContainer.appendChild(div);
+            });
+        }
+
+        document.getElementById('productForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const id = document.getElementById('productId').value;
+            const name = document.getElementById('productName').value;
+            const price = parseFloat(document.getElementById('productPrice').value);
+            const stock = parseInt(document.getElementById('productStock').value);
+            const saveBtn = document.getElementById('saveProductBtn');
+
+            if (id) {
+                // Edição
+                const productIndex = currentProducts.findIndex(p => p.id == id);
+                if (productIndex !== -1) {
+                    currentProducts[productIndex].name = name;
+                    currentProducts[productIndex].price = price;
+                    currentProducts[productIndex].stock = stock;
+                    saveBtn.textContent = 'Adicionar Produto';
+                }
+            } else {
+                // Adição
+                currentProducts.push({ id: nextProductId++, name, price, stock });
+            }
+
+            loadProductList();
+            this.reset(); // Limpa o formulário
+            document.getElementById('productId').value = ''; // Garante que o campo oculto está vazio
+            saveBtn.textContent = 'Adicionar Produto';
+        });
+
+        function deleteProduct(id) {
+            if (confirm("Tem certeza que deseja remover este produto (temporariamente)?")) {
+                currentProducts = currentProducts.filter(p => p.id !== id);
+                loadProductList();
+            }
+        }
+        
+        function editProduct(id) {
+            const product = currentProducts.find(p => p.id === id);
+            if (product) {
+                document.getElementById('productId').value = product.id;
+                document.getElementById('productName').value = product.name;
+                document.getElementById('productPrice').value = product.price;
+                document.getElementById('productStock').value = product.stock;
+                document.getElementById('saveProductBtn').textContent = 'Salvar Alterações';
+                switchTab('products'); // Volta para a aba de produtos
+            }
+        }
+
+        // Inicializa a página no modo de login
+        document.addEventListener('DOMContentLoaded', () => {
+            // Garante que a aba correta do dashboard está visível (caso o usuário tente manipular o código)
+            switchTab('dashboard'); 
+        });
+    </script>
+</body>
+</html>
